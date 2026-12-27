@@ -1,0 +1,89 @@
+/* One screen, one idea, then one decision. */
+.tutor-container{max-width:676px;margin-inline:auto}
+.tutor-nav{margin:0 0 10px;font-size:13px;color:var(--muted)}
+.tutor-nav .text,.cram-nav .text{padding-left:0;padding-right:0}
+.tutor-card{padding:clamp(21px,2.2vw,32px);line-height:1.78}
+.step-strip{display:flex;align-items:center;gap:6px;margin-bottom:22px}
+.step-strip>div{display:flex;gap:8px;align-items:center;font-weight:600;color:var(--muted);font-size:14px;white-space:nowrap}
+.step-strip>div:not(:last-child){flex:1}
+.step-strip>div:not(:last-child):after{content:"";height:2px;background:var(--edge);margin:0 8px;flex:1}
+.step-strip i{font-style:normal;font-size:13px;display:grid;place-items:center;background:var(--bg);height:26px;width:26px;border-radius:50%;font-weight:670}
+.step-strip .here{color:var(--primary)}
+.step-strip .here i{color:white;background:var(--action);box-shadow:0 2px 6px #6257f637}
+.step-strip .past{color:var(--green)}
+.step-strip .past i{background:var(--good)}
+.step-strip>div.past:after{background:color-mix(in srgb,var(--green) 25%,var(--edge))}
+.mini-frame h1{font-size:clamp(22px,2vw,28px);margin:0 0 10px;letter-spacing:-.02em;line-height:1.44;color:var(--ink);font-weight:730}
+.tutor-copy{margin:0 0 18px;font-size:17px;line-height:1.8}
+.tutor-copy b,.tutor-dict b,.walkthrough p b{color:var(--primary)}
+.tutor-figure,.walkthrough .tutor-art{background:radial-gradient(circle at 1px 1px,color-mix(in srgb,var(--primary) 10%,transparent) 1px,transparent 1.2px) 0 0/18px 18px,linear-gradient(160deg,var(--hover),var(--tint));border:1px solid var(--edge);border-radius:18px}
+.tutor-figure{padding:14px}
+.tutor-art{display:block;width:min(100%,375px);margin-inline:auto;color:var(--ink);overflow:visible}
+[data-theme=dark] .tutor-art{filter:brightness(1.33) saturate(.9)}
+.tutor-toggle{display:flex;align-items:stretch;max-width:375px;margin:10px auto 0;gap:4px;background:var(--panel);padding:4px;border-radius:13px;box-shadow:var(--lift)}
+.tutor-toggle button{flex:1;min-height:39px;font-weight:600;color:var(--text);font-size:14px;line-height:1.45;border-radius:10px;padding:4px}
+.tutor-toggle button:hover{background:var(--hover)}
+.tutor-toggle button.selected{background:var(--action);color:white}
+.tutor-lesson{display:flex;align-items:flex-start;gap:10px;border-radius:15px;background:var(--good);padding:13px 16px;margin-top:16px;font-size:15px}
+.tutor-lesson>.ic{color:var(--green);margin-top:4px;flex:none}
+.tutor-lesson b{color:var(--green)}
+.example-chart{border:1px solid var(--edge);border-radius:14px;overflow:hidden}
+.example-chart>div{display:grid;grid-template-columns:.9fr 1fr 1.13fr;background:var(--hover);align-items:stretch;font-size:16px}
+.example-chart>div+div{border-top:1px solid var(--edge)}
+.example-chart span{display:flex;align-items:center;justify-content:center;gap:6px;padding:15px 3px;text-align:center}
+.example-chart span:nth-child(2){position:relative}
+.example-chart .ic{position:absolute;left:-6px;color:var(--muted)}
+.example-chart span:last-child{background:var(--tint);color:var(--primary);font-weight:660}
+.tutor-card .equation{margin:14px 0 0;text-align:center;color:var(--primary)}
+.tutor-dict{font-size:14px;margin:14px 0 0;line-height:1.85}
+.tutor-card .options{margin:12px 0}
+.tutor-card .letter{display:grid;place-items:center;width:26px;height:26px;font-size:14px;border-radius:9px;background:var(--bg);font-weight:650}
+.tutor-card .option .ic{margin-left:auto}
+.tutor-foot{position:sticky;bottom:0;z-index:2;display:flex;justify-content:space-between;gap:6px;padding:15px 0 2px;margin:18px 0 0;border-top:1px solid var(--edge);background:var(--panel);box-shadow:0 12px 0 var(--panel)}
+.tutor-foot .primary{padding-inline:24px;min-height:46px;font-size:16px;background:linear-gradient(120deg,#654def,#485af2);box-shadow:0 4px 12px #4c48e823}
+.tutor-foot .text{color:var(--muted);padding-inline:0}
+.teacher-link{width:100%;margin:6px 0 2px;min-height:43px;font-size:15px}
+.teacher-link .ic:last-child{margin-left:auto}
+.demo-dialog{width:min(660px,94vw);line-height:1.78}
+.demo-end{margin-top:18px}
+.walkthrough .show-original{color:var(--text);font-size:14px}
+.walkthrough .show-original summary{color:var(--primary);cursor:pointer;font-weight:590}
+.walkthrough .show-original[open]{padding:10px 12px;background:var(--hover);border-radius:12px}
+.tutor-card .quick-feedback.example{background:var(--tint)}
+.tutor-card .quick-feedback.example h3,.tutor-card .quick-feedback.example h3 .ic{color:var(--primary)}
+
+.walkthrough h3{font-size:16px;line-height:1.55;color:var(--ink);margin:17px 0 7px}
+.walkthrough p,.walkthrough .why{margin:6px 0;overflow-wrap:anywhere;font-size:15px}
+.walkthrough .tutor-art{margin:12px auto;padding:12px;width:min(100%,330px)}
+.walkthrough .err{margin:12px 0 0}
+.demo-result{margin-top:14px;background:var(--good);padding:13px 16px;border-radius:13px;overflow-wrap:anywhere}
+.demo-result strong{color:var(--green);display:block;margin-bottom:5px}
+.worked-fig{display:block;width:auto;max-width:100%;max-height:245px;background:white;border-radius:12px;margin:10px auto}
+.demo-dialog .katex-display{max-width:100%;overflow-x:auto;overflow-y:hidden;padding-block:5px}
+@media(max-width:740px){
+ .tutor-nav{margin-bottom:7px}
+ .tutor-card{padding:17px 16px}
+ .tutor-card .tutor-foot{bottom:calc(62px + env(safe-area-inset-bottom))}
+ .tutor-foot{margin-top:15px;padding-top:12px}
+ .tutor-foot .primary{padding-inline:16px;min-height:44px;font-size:15px}
+ .step-strip{margin-bottom:16px}
+ .step-strip>div{gap:5px;font-size:13px}
+ .step-strip i{width:23px;height:23px}
+ .step-strip>div:not(:last-child):after{margin:0 3px}
+ .tutor-figure{padding:12px 9px 9px}
+ .tutor-toggle button{font-size:13px}
+ .tutor-copy{font-size:15.5px;margin-bottom:12px;line-height:1.7}
+ .tutor-lesson{font-size:14px;padding:10px 11px;gap:7px;margin-top:12px}
+ .example-chart>div{font-size:14px}
+ .example-chart span{padding-block:11px}
+ .teacher-link{font-size:14px}
+}
+@media(max-width:374px){
+ .tutor-card{padding:14px 12px}
+ .step-strip>div{font-size:12px}
+ .example-chart>div,.tutor-toggle button{font-size:12px}
+ .example-chart .ic{display:none}
+ .tutor-foot .primary{font-size:14px;padding-inline:12px}
+ .tutor-copy{font-size:14.5px}
+ .tutor-figure{padding:8px 6px}
+}

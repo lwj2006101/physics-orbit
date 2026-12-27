@@ -14,7 +14,7 @@ Object.assign(paths,{
 });
 const art=(i,size=72)=>`<span aria-hidden="true" class="orb-art a${i}" style="--size:${size}px;--sx:${i%4*100/3}%;--sy:${i>3?'100%':'0%'}"></span>`;
 const flame=(size=19)=>`<svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true"><path fill="#ff8037" d="M13 1c1 6-4 7-4 11-2-1-2-3-2-5C1 12 2 23 12 23c9 0 13-10 1-22Z"/><path fill="#ffd15d" d="M13 12c0 3-5 4-5 7a4 4 0 008 0c0-2-1-4-3-7"/></svg>`;
-const titles={home:'考前冲刺',rush:'冲刺带练',route:'章节学习',sprint:'五题闪练',labs:'互动实验室',progress:'考前复盘',audit:'题目复核',sheet:'公式速查',mock:'期末模考',review:'错题与收藏',report:'模考报告'};
+const titles={intro:'从零开始',home:'考前冲刺',rush:'冲刺带练',route:'章节学习',sprint:'五题闪练',labs:'互动实验室',progress:'考前复盘',audit:'题目复核',sheet:'公式速查',mock:'期末模考',review:'错题与收藏',report:'模考报告'};
 let routeOpen=0;
 const chapterMap=[null,0,7,8,1,2,9,3,4,10,5,6];
 const qGroup=j=>parts[j].flatMap(k=>BANK[k]);
@@ -31,7 +31,7 @@ function nav(){
  if(timed){FX.clear();Ear.hush();$('#nav').replaceChildren();$('#dock').replaceChildren();return}
  const wrong=count(all,'wrong'),star=count(all,'star'),total=count(book,'master');
  const prev=$('.tree')?.scrollTop||0;
- const sel=page==='rush'?'home':page==='chapter'?tab==='lab'?'labs':'route':page==='review'?filter==='star'?'saved':'review':page==='report'?'mock':page;
+ const sel=page==='intro'?'from-zero':page==='rush'?'home':page==='chapter'?tab==='lab'?'labs':'route':page==='review'?filter==='star'?'saved':'review':page==='report'?'mock':page;
  function navLink(act,t,icon,num){
   return button(act,'',`<span>${t}</span>${num==null?'':`<small>${num}</small>`}`,'navtool '+(sel===act?'selected':''),icon,sel===act?'aria-current="page"':'')
  }
@@ -41,7 +41,7 @@ function nav(){
    (open?chap.map(i=>button('chapter',i,`<span class="index">${pad(i)}</span>${lessons[i].short}`,'tree-item '+(n===i&&page==='chapter'?'selected':''))).join(''):'')
  }).join('');
  $('#nav').innerHTML=`<div class="brand">${button('home','','<img src="atom.svg" alt="" width="38"><b>物理自习室</b>','wordmark') }${tool('menu','收起菜单','close')}</div>
- <div class="tree">${navLink('home','考前冲刺','home')}${navLink('route','章节学习','book')}${navLink('sprint','五题闪练','zap')}${navLink('labs','互动实验','flask')}${navLink('mock','期末模考','exam')}
+ <div class="tree">${navLink('home','考前冲刺','home')}${navLink('from-zero','从零开始','bulb')}${navLink('route','章节学习','book')}${navLink('sprint','五题闪练','zap')}${navLink('labs','互动实验','flask')}${navLink('mock','期末模考','exam')}
  <div class="navcaption">学习工具</div>
  ${navLink('review','错题本','note',wrong)}${navLink('saved','我的收藏','star',star)}${navLink('sheet','公式速查','formula')}${navLink('progress','考前复盘','chart')}${navLink('audit','题目复核','flag')}
  <div class="navcaption">章节目录${tool('toggle-all',state.closed.length?'展开全部':'收起全部','layers')}</div>

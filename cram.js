@@ -23,19 +23,22 @@ function pace(){
 }
 function launchLabel(){
  const {live,next,run}=target();
+ if(!live&&next?.i===0&&!mission().introduced?.includes(0))return '从零开始';
+ if(live&&run.index>=0&&!mission().introduced?.includes(run.index))return state.tutor?.unit===run.index?'继续看讲解':run.index?'先看入门图':'从零开始';
  if(live)return run.index<0?'继续练习':'继续第 '+(run.index+1)+' 关';
  if(!next)return page==='progress'?'最后看公式':'查看冲刺总结';
  return '开始第 '+(next.i+1)+' 关'
 }
 function welcome(){
  const {live,next,run}=target();
- const line=live?`${run.name} · 第 ${run.cursor+1} / ${run.ids.length} 题`:next?(!next.i?'先看懂力的方向':next.sub)+' · 约 '+next.time+' 分钟':'全部过关，再默写一次关键公式。';
- const title=live?'继续上次的冲刺':!next?'冲刺目标达成！':!next.i?'零基础，先练 '+(next.ids.length-next.pass)+' 题':'下一关：'+next.name;
+ const fresh=(!live&&next?.i===0||live&&run.index===0)&&!mission().introduced?.includes(0);
+ const line=fresh?'先看图，再跟着算，最后试一道题。':live?`${run.name} · 第 ${run.cursor+1} / ${run.ids.length} 题`:next?next.sub+' · 约 '+next.time+' 分钟':'全部过关，可以再看一次关键公式。';
+ const title=fresh?'先认识电场':live?'继续上次的冲刺':!next?'冲刺目标达成！':'下一关：'+next.name;
  return `<section class="welcome launch-banner"><div class="starfield"></div><div class="glints" aria-hidden="true"><i></i><i></i><i></i></div><div class="welcome-text">
- <div class="kicker"><span>${ic('zap',15)} 模拟卷带练</span>客观 40 分 · 主观 60 分</div>
+ <div class="kicker"><span>${ic('zap',15)} ${fresh?'零基础第一课':'模拟卷带练'}</span>${fresh?'不用先背公式':'客观 40 分 · 主观 60 分'}</div>
  <h1>${title}</h1>
  <div class="launch-info">${line}</div>
- <div class="row hero-actions">${goButton('rush','',launchLabel())}${button('keycards','','大题起手卡','secondary','pen')}</div>
+ <div class="row hero-actions">${goButton('rush','',launchLabel())}${fresh?'':button('from-zero','','从零开始','secondary','bulb')}</div>
  </div></section>`
 }
 function missionCard(){
@@ -61,7 +64,7 @@ function crashRoute(){
 function homePage(){
  return `<div class="home stack">${welcome()}<div class="home-grid rush-grid">${crashRoute()}<aside class="stack">${missionCard()}
  <section class="card lifelines"><div class="pane-title"><h2>考前工具</h2></div>
- ${[['sheet',4,'公式速查','44 个公式 · 12 项常数与换算'],['sprint',0,state.quick&&!state.quick.ended?'继续闪练':'五题闪练','随时练一组'],['labs',1,'互动实验','用图看懂原理'],['mock',2,'期末模考','120 分钟计时']].map(([act,i,t,sub])=>button(act,'',art(i,48)+`<span class="grow"><b>${t}</b><small>${sub}</small></span>`+ic('chev',16),'lifeline')).join('')}
+ ${[['keycards',2,'大题起手卡','8 道大题 · 看第一步怎么写'],['sheet',4,'公式速查','44 个公式 · 12 项常数与换算'],['sprint',0,state.quick&&!state.quick.ended?'继续闪练':'五题闪练','随时练一组'],['labs',1,'互动实验','用图看懂原理'],['mock',2,'期末模考','120 分钟计时']].map(([act,i,t,sub])=>button(act,'',art(i,48)+`<span class="grow"><b>${t}</b><small>${sub}</small></span>`+ic('chev',16),'lifeline')).join('')}
  </section></aside></div></div>`
 }
 function progressPage(){
@@ -89,11 +92,21 @@ function beginLevel(index,custom=null){
  const ids=custom||(fresh.length?fresh:g.ids);
  if(!ids.length){navigate('home');return}
  s.run={index,name:g?.name||(ids.length===1&&!s.misses.includes(ids[0])?'大题专练':'错题补漏'),ids:ids.slice(),cursor:0,picks:[],picked:'',finished:false,combo:0};
+ state.tutor=null;
+ if(index>=0&&!s.introduced?.includes(index)){tutorStart(index);return}
  Ear.play('start');navigate('rush',state.last);FX.enter()
 }
 function advancePlan(){
  const {live,next}=target();
- if(live){navigate('rush',state.last);return}
+ if(live){
+  const i=mission().run.index;
+  if(i>=0&&!mission().introduced?.includes(i)){
+   if(state.tutor?.unit===i)navigate('intro',state.last);
+   else tutorStart(i);
+   return
+  }
+  navigate('rush',state.last);return
+ }
  if(!next){navigate(page==='progress'?'sheet':'progress',state.last);return}
  beginLevel(next.i)
 }
@@ -107,10 +120,10 @@ function setPass(id,yes){
  const g=levels().find(g=>g.ids.includes(id));
  return yes&&!present&&g&&g.pass===g.ids.length?(target().done===target().total?'all':'level'):''
 }
-function coaching(x,picked){
+function coaching(x){
  const [title,tip,eq]=crashTip(x.id);
- const body=`<span class="study-label">${ic('bulb',18)}${title}</span><p>${rich(tip)}</p>${eq?`<div class="guide-eq">${formula(eq)}</div>`:''}${x.id==='1-0'?'<small>F 是力，q₀ 是试探电荷量，E 是场强。字母上方的箭头表示它有方向。</small>':''}`;
- return (mission().misses.includes(x.id)&&!picked)?`<details class="coach-again"><summary>先不看提示，想不起来再点这里</summary><div class="coach">${body}</div></details>`:`<div class="coach">${body}</div>`
+ const body=`<span class="study-label">${ic('bulb',18)}${title}</span><p>${rich(tip)}</p>${eq?`<div class="guide-eq">${formula(eq)}</div>`:''}${x.id==='1-0'?'<small>F 是力，q₀ 是小球的电荷量，E 是场强。字母上方的箭头表示它有方向。</small>':''}`;
+ return `<div class="coach">${body}</div>`
 }
 function stageTracker(g){
  return `<div class="stage-track"><span>${g.index<0?'补漏':`第 ${g.index+1} 关`} · ${g.name}</span><span class="combo">${g.combo?flame(19)+g.combo+' 连对':ic('target',16)+' 第 '+(g.cursor+1)+' / '+g.ids.length+' 题'}</span></div>
@@ -122,15 +135,16 @@ function rushPage(){
  if(r.finished)return stageResult(r);
  const id=r.ids[r.cursor],x=byId[id],problem=missionQuestion(id),a=r.picked,ok=!!accepted(problem,a),written=!objective(x),last=r.cursor===r.ids.length-1;
  return `<div class="sprint-wrap cram-wrap">
- <div class="row spread cram-nav">${button('home','','冲刺路线','text','prev')}<small>${r.cursor+1} / ${r.ids.length} 题</small></div>
+ <div class="row spread cram-nav">${button('home','','冲刺路线','text','prev')}${button('explain-unit',unitFor(id),'从头讲一遍','text','book')}</div>
  <section class="card qcard sprint-card">${stageTracker(r)}
- ${coaching(x,a)}
+ ${coaching(x)}
  <div class="row spread source-row"><small>${qTitle(x)}　·　原册 P.${x.p}</small>${button('cram-star','',rec(x).star?'已收藏':'收藏','text '+(rec(x).star?'gold':''),'star')}</div>
  <div class="stem">${rich(x.q)}</div>${figure(x.fig)}
  ${written?`<div class="pad-question"><b>先选第一步</b>　${rich(problem.prompt)}</div>`:''}
+ ${!a?button('demonstrate','','带我做这道题'+ic('right',16),'sub teacher-link','bulb'):''}
  ${options(problem,a,!!a)}
- ${a?`<div class="quick-feedback ${ok?'win':'miss'}" role="status"><h3>${ic(ok?'check':'bulb')}${ok?written?'第一步选对了':r.combo>1?r.combo+' 连对！':'答对了！':'选 '+problem.a+' · '+(written?'先看起笔方法':'记住这一点')}</h3>${rich(written?launchPads[x.idx-20][3]:x.tip)}</div>
- ${written?`<label class="scratch">在纸上试写，再对照采分点。也可以记在这里：<textarea id="cram-note" rows="2" placeholder="先写出你记得的第一行…">${esc(rec(x).note)}</textarea></label>
+ ${a?`<div class="quick-feedback ${ok?'win':'miss'}" role="status"><h3>${ic(ok?'check':'bulb')}${ok?written?'第一步选对了':r.combo>1?r.combo+' 连对！':'答对了！':'选 '+problem.a+' · '+(written?'先看起笔方法':'我们一起看原因')}</h3>${rich(written?launchPads[x.idx-20][3]:x.tip)}</div>
+ ${written?`<label class="scratch">在纸上试写，再对照采分点。也可以记在这里：<textarea id="cram-note" rows="2" placeholder="跟着示范，写下第一行…">${esc(rec(x).note)}</textarea></label>
  ${selfAnswer(x)}<small>只选对第一步不算整题通过。请对照采分点后自评。</small>`:`<details class="round-answer" ${ok?'':'open'}><summary>查看详细解析</summary>${answer(x)}</details>`}
  <div class="row spread movenext">${written?button('cram-assess','no','还不会','sub')+goButton('cram-assess','yes','能独立写出'):button('cram-repeat','','再试一次','sub','reset')+goButton('cram-next','',last?'本关小结':'下一题')}</div>`:
  '<p class="hotkeys">按数字键选择，按 Enter 继续</p>'}
@@ -147,6 +161,7 @@ function stageResult(r){
  ${meter(done,total)}
  <div class="finish-list">${r.ids.map((id,i)=>`<details><summary>${ic(r.picks[i]==='pass'?'check':'bulb',18)}${crashTip(id)[0]}<b class="${r.picks[i]==='pass'?'green':'red'}">${r.picks[i]==='pass'?'通过':'补漏'}</b></summary><div>${rich(byId[id].q)}${figure(byId[id].fig)}${objective(byId[id])?options(byId[id],null,true):''}${answer(byId[id])}</div></details>`).join('')}</div>
  <div class="row end">${button('home','','回到路线','sub')}
+ ${mission().paused?button('resume-prior','','回到刚才的题','sub','prev'):''}
  ${gapsHere.length?goButton('patch-here','','先补这 '+gapsHere.length+' 题'):''}
  ${after&&(!gapsHere.length||after.i!==r.index)?goButton('level',after.i,(gapsHere.length?'先学':'下一关：')+after.name,gapsHere.length?'sub':'primary'):full?goButton('sheet','','最后看公式'):''}</div></section>`
 }
@@ -197,15 +212,22 @@ function nextCard(self=null){
 function cramAction(act,v){
  const s=mission(),r=s.run;
  switch(act){
+  case 'demonstrate':{
+   if(page!=='rush'||!r||r.finished||r.picked)return true;
+   const x=byId[r.ids[r.cursor]];teachThis(x,missionQuestion(x.id));return true
+  }
+  case 'resume-prior':
+   if(s.paused){s.run=s.paused;s.paused=null;state.tutor=null;advancePlan()}
+   return true;
   case 'flip-key':flipKey(+v);return true;
   case 'reveal-key':document.querySelector('.keyfront').hidden=true;document.querySelector('.keyback').hidden=false;layoutEquations();Ear.play('step');return true;
   case 'pace':
-   if(budgets.includes(+v)&&s.minutes!==+v){s.minutes=+v;s.run=null;routeOpen=0;save();render();Ear.play('step')}
+   if(budgets.includes(+v)&&s.minutes!==+v){s.minutes=+v;s.run=null;s.paused=null;state.tutor=null;routeOpen=0;save();render();Ear.play('step')}
    return true;
   case 'rush':advancePlan();return true;
   case 'keycards':keycards();return true;
   case 'key-drill':beginLevel(-1,[v]);return true;
-  case 'level':if(r&&!r.finished&&r.index===+v)navigate('rush',state.last);else beginLevel(+v);return true;
+  case 'level':if(r&&!r.finished&&r.index===+v)advancePlan();else beginLevel(+v);return true;
   case 'patch':beginLevel(-1,gaps());return true;
   case 'patch-here':beginLevel(-1,r.ids.filter((id,i)=>r.picks[i]!=='pass'));return true;
   case 'revisit':beginLevel(-1,[v]);return true;
@@ -241,7 +263,7 @@ function flipKey(i){
  <small>模拟卷 · ${x.label} · ${points[x.type]} 分</small>
  <h2>${title}</h2>
  <p>${q}</p>
- <div class="keyfront">${button('reveal-key','','想好后，看第一行','primary','bulb')}</div>
+ <div class="keyfront">${button('reveal-key','','看第一行怎么写','primary','bulb')}</div>
  <div class="keyback" hidden><strong>卷面第一行</strong><p>${rich(a)}</p><small>${rich(tip)}</small></div></div>
  <div class="row spread">${button('key-drill',x.id,'练这道题','sub','pen')}${i<7?goButton('flip-key',i+1,'下一张'):button('close','','完成','primary','check')}</div>`,'keys-dialog')
 }
