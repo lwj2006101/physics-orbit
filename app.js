@@ -301,6 +301,7 @@ function navigate(target,num=n,mode='lesson',id=''){
 }
 function jump(id){
  if(activeExam()&&byId[id]?.n!==12)return;
+ if(!activeExam()&&current()?.id!==id)Ear.play('next');
 
  focusId=id;retry=page==='review';
  if(page==='exam')state.exam.pos=id;
@@ -337,6 +338,7 @@ document.addEventListener('click',ev=>{
   if(act==='zoom'&&(!x.fig||v!==x.fig))return;
   if(act==='end'&&!$('#dialog').open)return
  }else if(['end','submit','resume'].includes(act))return;
+ if(!activeExam()&&act.startsWith('sound-')){Ear.action(act,v);return}
  if(!activeExam()&&extraAction(act,v))return;
  switch(act){
  case 'close':$('#dialog').close();return;
@@ -364,7 +366,10 @@ document.addEventListener('click',ev=>{
  case 'merge-progress':commitProgress();return;
  case 'unallocated':[...document.querySelectorAll('.rubric')].find(panel=>{const q=byId[panel.dataset.id];return new Set(q.rubric.map(t=>t[2])).size>1&&awarded(q)<10&&!e.breakdown?.[q.id]})?.scrollIntoView();return;
  case 'anchor':$('#part'+v).scrollIntoView({behavior:'smooth'});return;
- case 'quiz':state.quiz[n]=lessons[n].test[i+1];break;
+ case 'quiz':{
+ const quiz=lessons[n].test;
+ if(state.quiz[n]!==quiz[i+1])Ear.answer(quiz[i+1]===quiz[3]);
+ state.quiz[n]=quiz[i+1];break}
  case 'all-labs':stopMotion();chooseLab();return;
  case 'lab-list':labId=-1;navigate('labs',state.last);return;
  case 'lab-switch':$('#dialog').close();stopMotion();labId=i;visitLab(i);labInit(i);if(page==='chapter'&&chapterMap[n]===i){$('#labRoot').innerHTML=labPage();labUpdate();return}navigate('labs',state.last);return;
@@ -375,13 +380,23 @@ document.addEventListener('click',ev=>{
  if(next)jump(next.id);else toast('本组题已全部完成');return}
  case 'pick':
  if(page==='exam')e.answers[x.id]=v;
- else {learn(x,accepted(x,v));Object.assign(edit(x),{a:v,done:true});retry=false;if(!accepted(x,v)){Object.assign(edit(x),{wrong:true,master:false});if(e?.autoWrong)delete e.autoWrong[x.id]}}
+ else {
+  const ok=!!accepted(x,v);
+  Ear.answer(ok,1,learn(x,ok));
+  Object.assign(edit(x),{a:v,done:true});retry=false;
+  if(!ok){Object.assign(edit(x),{wrong:true,master:false});if(e?.autoWrong)delete e.autoWrong[x.id]}
+ }
  break;
  case 'retry':retry=true;break;
- case 'star':edit(x).star=!d.star;if(page==='review'&&!list().includes(x))retry=true;break;
+ case 'star':edit(x).star=!d.star;Ear.play(rec(x).star?'star':'step');if(page==='review'&&!list().includes(x))retry=true;break;
  case 'reset-q':Object.assign(edit(x),{master:false,done:false,a:null});break;
- case 'done':learn(x,false);Object.assign(edit(x),{done:true,master:false});break;
- case 'master':learn(x,true);Object.assign(edit(x),{done:true,master:true});break;
+ case 'done':case 'master':{
+  const mastered=act==='master';
+  const met=learn(x,mastered);
+  if(met)Ear.play('goal','rewards');
+  else if(!d.done||!!d.master!==mastered)Ear.play(mastered?'mark':'step');
+  Object.assign(edit(x),{done:true,master:mastered});break;
+ }
  case 'unwrong':if(e?.autoWrong)delete e.autoWrong[x.id];edit(x).wrong=false;if(page==='review'&&!list().includes(x))retry=true;toast('已移出错题本');break;
  case 'filter':filter=v;state.view.filter=v;focusId='';retry=true;break;
  case 'part':filterPart=i;break;

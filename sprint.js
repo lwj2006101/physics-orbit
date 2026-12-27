@@ -16,14 +16,19 @@ function startRound(scope='smart',again=null){
  const ids=again||(first?['1-0','1-8','1-9','1-4','1-2']:mix(pool).sort((a,b)=>weight(a)-weight(b)).slice(0,5).map(x=>x.id));
  if(!ids.length){toast('错题本里暂时没有可闪练的客观题');return}
  state.quick={ids,scope,cursor:0,picks:[],ended:false,chapter:n0};
+ Ear.play('start');
  navigate('sprint',n0)
+}
+function chainSize(r){
+ let combo=0;
+ for(let i=r.picks.length-1;i>=0&&accepted(byId[r.ids[i]],r.picks[i]);i--)combo++;
+ return combo
 }
 function sprintPage(){
  const r=state.quick;
  if(r.ended)return finishCard();
  const x=roundQ(),pick=r.picks[r.cursor],yes=accepted(x,pick),d=rec(x);
- let combo=0;
- for(let i=r.picks.length-1;i>=0&&accepted(byId[r.ids[i]],r.picks[i]);i--)combo++;
+ const combo=chainSize(r);
  const caption=r.scope==='miss'?'错题回炉':r.scope==='current'?'本章专练':r.scope==='random'?'全书随机':r.scope==='again'?'再练一次':'智能选题';
  const finalOne=r.cursor===r.ids.length-1;
  return `<section class="sprint-wrap"><div class="row spread sptitle"><h2>${art(0,43)}${r.ids.length===5?'五题闪练':'错题重练'}</h2>
@@ -45,7 +50,9 @@ function roundPick(value){
  r.picks.push(value);
  const d=edit(q);d.done=true;d.a=value;
  if(!ok){d.wrong=true;d.master=false}
- learn(q,ok);save();render();
+ const met=learn(q,ok);
+ Ear.answer(ok,chainSize(r),met);
+ save();render();
  const fb=$('.quick-feedback');
  if(fb&&fb.getBoundingClientRect().bottom>innerHeight-85)fb.scrollIntoView({block:'center',behavior:'smooth'})
 }
@@ -55,8 +62,9 @@ function roundNext(){
    r.ended=true;if(state.days[localDay()])state.days[localDay()].runs++;
    const perfect=r.picks.every((a,i)=>accepted(byId[r.ids[i]],a));
    if(perfect&&r.ids.length===5)state.perfect=(state.perfect||0)+1;
-   if(perfect)celebrate()
- }else r.cursor++;
+   if(perfect)celebrate();
+   Ear.play(perfect&&r.ids.length===5?'perfect':'finish','rewards')
+ }else{r.cursor++;Ear.play('next')}
  save();render(true)
 }
 function finishCard(){
@@ -95,8 +103,8 @@ function extraAction(act,v){
  case 'round-new':startRound(v);return true;
  case 'round-retry':startRound('again',state.quick.ids.filter((id,i)=>!accepted(byId[id],state.quick.picks[i])));return true;
  case 'round-next':roundNext();return true;
- case 'round-star':edit(roundQ()).star=!rec(roundQ()).star;save();render();return true;
- case 'round-master':edit(roundQ()).master=!rec(roundQ()).master;save();render();return true;
+ case 'round-star':edit(roundQ()).star=!rec(roundQ()).star;Ear.play(rec(roundQ()).star?'star':'step');save();render();return true;
+ case 'round-master':edit(roundQ()).master=!rec(roundQ()).master;Ear.play(rec(roundQ()).master?'mark':'step');save();render();return true;
  case 'pick':if(page==='sprint'){roundPick(v);return true}break;
  }
  return false

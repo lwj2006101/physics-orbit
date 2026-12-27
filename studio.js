@@ -38,7 +38,9 @@ function learn(x,ok){
  const fresh=!d.ids.includes(x.id);
  if(fresh)d.ids.push(x.id);
  if(ok&&!d.right.includes(x.id))d.right.push(x.id);
- if(fresh&&today()===goal())celebrate('今日目标达成！')
+ const met=fresh&&today()===goal();
+ if(met)celebrate('今日目标达成！')
+ return met
 }
 function celebrate(msg){
  if(activeExam())return;
@@ -50,7 +52,7 @@ function nav(){
  const timed=activeExam();
  document.body.classList.toggle('timed',timed);
  $('#nav').hidden=timed;$('#dock').hidden=timed;
- if(timed){$('#nav').replaceChildren();$('#dock').replaceChildren();return}
+ if(timed){Ear.hush();$('#nav').replaceChildren();$('#dock').replaceChildren();return}
  const wrong=count(all,'wrong'),star=count(all,'star'),total=count(book,'master');
  const prev=$('.tree')?.scrollTop||0;
  const sel=page==='chapter'?tab==='lab'?'labs':'route':page==='review'?filter==='star'?'saved':'review':page==='report'?'mock':page;
@@ -80,6 +82,7 @@ function bar(){
  <div class="barend">
  ${button('search','','<span>搜索知识点、题目</span><kbd>Ctrl K</kbd>','search','search','aria-label="搜索知识点和题目"')}
  ${button('progress','',flame(21)+`<span>${streak()} 天</span>`,'streak','','title="连续学习天数"')}
+ ${Ear.controls()}
  ${tool('theme','切换深浅模式',document.documentElement.dataset.theme==='dark'?'sun':'moon')}
  ${button('progress','','','avatar','','aria-label="我的学习足迹" title="学习足迹"')}
  </div>`
