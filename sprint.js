@@ -11,10 +11,10 @@ function startRound(scope='smart',again=null){
  const n0=state.last||1,base=book.filter(objective);
  let pool=scope==='miss'?base.filter(q=>rec(q).wrong):scope==='current'?BANK[n0].filter(objective):base;
  let prior=state.quick?.ids||[];
- const weight=x=>Number(prior.includes(x.id))*80+Number(tally().ids.includes(x.id))*30+(scope==='smart'?(x.n===n0?0:Math.abs(x.n-n0)+6):0)+(rec(x).wrong?-4:rec(x).master?8:rec(x).done?4:0);
+ const weight=x=>Number(prior.includes(x.id))*80+(scope==='smart'?(x.n===n0?0:Math.abs(x.n-n0)+6):0)+(rec(x).wrong?-4:rec(x).master?8:rec(x).done?4:0);
  const first=scope==='smart'&&n0===1&&!amount(book)&&!state.quick;
  const ids=again||(first?['1-0','1-8','1-9','1-4','1-2']:mix(pool).sort((a,b)=>weight(a)-weight(b)).slice(0,5).map(x=>x.id));
- if(!ids.length){toast('错题本里暂时没有可闪练的客观题');return}
+ if(!ids.length){$('#dialog').close();toast('错题本里暂时没有可闪练的客观题');return}
  state.quick={ids,scope,cursor:0,picks:[],ended:false,chapter:n0};
  Ear.play('start');
  navigate('sprint',n0)
@@ -50,22 +50,18 @@ function roundPick(value){
  r.picks.push(value);
  const d=edit(q);d.done=true;d.a=value;
  if(!ok){d.wrong=true;d.master=false}
- const met=learn(q,ok);
- Ear.answer(ok,chainSize(r),met);
- save();render();
- const fb=$('.quick-feedback');
- if(fb&&fb.getBoundingClientRect().bottom>innerHeight-85)fb.scrollIntoView({block:'center',behavior:'smooth'})
+ const combo=chainSize(r);
+ mission().best=Math.max(mission().best,combo);
+ save();render();FX.reply(ok,combo);feedbackScroll()
 }
 function roundNext(){
  const r=state.quick;if(!r||r.ended||!r.picks[r.cursor])return;
  if(r.cursor+1===r.ids.length){
-   r.ended=true;if(state.days[localDay()])state.days[localDay()].runs++;
+   r.ended=true;
    const perfect=r.picks.every((a,i)=>accepted(byId[r.ids[i]],a));
    if(perfect&&r.ids.length===5)state.perfect=(state.perfect||0)+1;
-   if(perfect)celebrate();
-   Ear.play(perfect&&r.ids.length===5?'perfect':'finish','rewards')
- }else{r.cursor++;Ear.play('next')}
- save();render(true)
+   save();render(true);FX.finish(perfect,perfect&&r.ids.length===5?'五题全对！':'重练通过！')
+ }else{r.cursor++;save();render(true);Ear.play('next');FX.enter()}
 }
 function finishCard(){
  const r=state.quick,missed=r.ids.filter((id,i)=>!accepted(byId[id],r.picks[i]));
@@ -73,7 +69,7 @@ function finishCard(){
  return `<div class="sprint-wrap"><section class="card padded finish-card">
  ${art(right===r.ids.length?3:0,112)}
  <h1>${missed.length?'本轮完成':'全部答对！'}</h1>
- <p>答对 <b>${right} / ${r.ids.length}</b> 题　·　今日已完成 <b>${today()}</b> 题</p>
+ <p>答对 <b>${right} / ${r.ids.length}</b> 题　·　本轮正确率 <b>${percent(right,r.ids.length)}%</b></p>
  <div class="finish-list">${r.ids.map((id,i)=>{
  const x=byId[id],ok=accepted(x,r.picks[i]);return `<details><summary>${ic(ok?'check':'close')}${qTitle(x)}<b class="${ok?'green':'red'}">${r.picks[i]}</b></summary><div>${rich(x.q)}${figure(x.fig)}${options(x,r.picks[i],true)}${answer(x)}</div></details>`}).join('')}</div>
  <div class="row end">${button('home','','回到首页','sub') }${missed.length?button('round-retry','','重练错题','sub','reset'):''}${goButton('round-new',r.scope==='again'?'smart':r.scope,'再来五题')}</div>
@@ -94,8 +90,6 @@ function extraAction(act,v){
  case 'lesson-lab':navigate('chapter',+v,'lab');return true;
  case 'saved':filter='star';navigate('review');return true;
  case 'progress':navigate('progress',state.last);return true;
- case 'goal':goalModal();return true;
- case 'set-goal':state.goal=+v;$('#dialog').close();save();render();return true;
  case 'sprint':
    if(page==='sprint'&&!state.quick.ended){roundMenu();return true}
    if(state.quick&&!state.quick.ended)navigate('sprint',state.last);else startRound();return true;
@@ -114,7 +108,7 @@ function trainingKeys(e){
  const btns=[...document.querySelectorAll('.qcard .options button:not(:disabled)')];
  if(/^[1-6]$/.test(e.key)&&btns[+e.key-1]){e.preventDefault();btns[+e.key-1].click()}
  if(e.key==='Enter'&&!e.target.closest('summary,button')){
- const b=$('.movenext .primary')||($('.feedback')&&$('.qcard .footerbtn .primary'));
+ const b=$('[data-act="cram-next"]')||$('.sprint-wrap:not(.cram-wrap) .movenext .primary')||($('.feedback')&&$('.qcard .footerbtn .primary'));
  if(b){e.preventDefault();b.click()}
 }
  if(page==='chapter'&&tab==='practice'&&['ArrowLeft','ArrowRight'].includes(e.key)&&!e.target.closest('.katex,.katex-display')){

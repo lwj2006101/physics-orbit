@@ -3,7 +3,7 @@
 const Ear=(()=>{
  const pref='physics-orbit.sfx.v1';
  const channels=[
-  ['answers','答题反馈','答对、答错和闪练连对','target'],
+  ['answers','答题反馈','答对、答错和连对','target'],
   ['rewards','成就奖励','目标达成、闪练结算','medal'],
   ['actions','操作提示','换题、收藏、展开步骤','star'],
   ['lab','实验反馈','手动拖动与切换模式','flask']
@@ -139,16 +139,16 @@ const Ear=(()=>{
     case 'chain':{
      const chain=kind==='chain'?Math.min(5,Math.max(2,amount)):1;
      const lift=[0,.84,.94,1,1.12,1.25][chain];
-     ping(0,lift,.78);ping(.084,lift*1.255,.90);
-     if(chain>=3){ping(.17,lift*1.50,.48);if(chain===3||chain===5)glint(.060,.57)}
+     ping(0,lift,.78);ping(beats.right[1]/1000,lift*1.255,.90);
+     if(chain>=3){ping(beats.chain[2]/1000,lift*1.50,.48);if(chain===3||chain===5)glint(.060,.57)}
      break
     }
     case 'try':
      hit('key',0,.90,.64,.62);hit('glass',0,.61,wood?.32:.47,.52);
      hit('key',.10,.67,.58,.56);hit('glass',.10,.48,wood?.22:.34,.42);break;
     case 'goal':case 'perfect':
-     ping(0,.84,.74);ping(.088,1.06,.75);ping(.186,1.26,.75);
-     if(kind==='perfect'){ping(.296,1.68,.75);ping(.422,1.68,.18)}
+     ping(0,.84,.74);ping(beats.goal[1]/1000,1.06,.75);ping(beats.goal[2]/1000,1.26,.75);
+     if(kind==='perfect'){ping(beats.perfect[3]/1000,1.68,.75);ping(beats.perfect[4]/1000,1.68,.18)}
      glint(.095);break;
     case 'finish':ping(0,.86,.70);ping(.105,1.14,.76);break;
     case 'star':ping(0,1.36,.62);glint(.005,.57);break;
@@ -171,7 +171,7 @@ const Ear=(()=>{
   const on=audible(),t=on?'静音':'开启音效';
   return `<div class="sound-tools" role="group" aria-label="音效">
    ${button('sound-toggle','',ic(on?'speaker':'silence',19),'sfx-toggle','',`aria-pressed="${on}" aria-label="${t}" title="${t} (M)"`)}
-   ${button('sound-panel','',ic('down',14),'sfx-options','','aria-label="音效设置与试听" title="音效设置与试听" aria-haspopup="dialog"')}
+   ${button('sound-panel','',ic('down',14),'sfx-options','','aria-label="音效与动效设置" title="音效与动效设置" aria-haspopup="dialog"')}
   </div>`
  }
  function sync(){
@@ -204,13 +204,13 @@ const Ear=(()=>{
  function panel(){
   if(inExam())return;
   stopMotion();menu(false);
-  showDialog('音效设置',`<section class="sound-box">
+  showDialog('音效与动效',`<section class="sound-box">
    <div class="sound-level">
     <div class="row spread"><div class="row">${button('sound-toggle','','','sfx-toggle')}<strong class="sound-label"></strong></div><span class="sfx-meter" aria-hidden="true">${'<i></i>'.repeat(11)}</span><output for="sfx-volume"></output></div>
     <input id="sfx-volume" type="range" min="0" max="100" step="1" aria-label="音效音量" value="${config.volume}">
    </div>
    <div class="sound-line"><b>音色</b><div class="sound-styles">${Object.entries(presets).map(([key,label])=>button('sound-style',key,label,'',key==='star'?'spark':'layers')).join('')}</div></div>
-   <div class="sample-name">试听 <small>不计入学习记录</small></div>
+   ${FX.setting()}<div class="sample-name">试听 <small>不计入学习记录</small></div>
    <div class="sound-samples">${examples.map(([key,label,icon])=>button('sound-test',key,ic(icon,19)+label,'sample-'+key)).join('')}</div>
    <div class="channels">${channels.map(([key,t,sub,icon])=>button('sound-group',key,`${ic(icon,19)}<span><b>${t}</b><small>${sub}</small></span><i></i>`,'','','role="switch"')).join('')}</div>
    <div id="sound-status" role="status"></div>
@@ -219,6 +219,7 @@ const Ear=(()=>{
  }
  function action(act,v){
   switch(act){
+   case 'sound-fx':FX.select(v);break;
    case 'sound-toggle':toggle();break;
    case 'sound-panel':panel();break;
    case 'sound-style':
@@ -229,7 +230,7 @@ const Ear=(()=>{
     config[v]=!config[v];hush();update();break;
    case 'sound-test':
     if(!examples.some(t=>t[0]===v))return;
-    play(v,'answers',3,true);break;
+    play(v,'answers',3,true);FX.preview(v);break;
   }
  }
  document.addEventListener('keydown',e=>{

@@ -214,6 +214,7 @@ function render(top=false){
   refreshObjective();
  }else if(page==='exam')page=e?'report':'mock';
  if(page==='report'&&!e?.submitted)page='mock';
+ if(page==='rush'&&!mission().run)page='home';
  if(page==='sprint'&&(!state.quick||!state.quick.ids.length))page='home';
  document.body.dataset.view=page;
  if(page==='labs'&&labId>=0||page==='chapter'&&tab==='lab'){
@@ -224,6 +225,7 @@ function render(top=false){
  let body;
  switch(page){
  case 'home':body=homePage();break;
+ case 'rush':body=rushPage();break;
  case 'route':body=routePage();break;
  case 'sprint':body=sprintPage();break;
  case 'progress':body=progressPage();break;
@@ -239,7 +241,7 @@ function render(top=false){
  case 'mock':body=tab==='practice'?`<div class="heading"><h2>期末模拟 · 逐题练习</h2>${button('mock','','返回考场','sub','prev')}</div>`+practice():mock();break;
  }
  $('#main').innerHTML=body+`<footer>大学物理（2-2） · ${canSave?'进度已保存在此浏览器':'当前浏览器未启用本地存储'}</footer>`;
- if($('.qcard'))$('.qcard').dataset.id=current().id;
+ if($('.qcard'))$('.qcard').dataset.id=page==='rush'?mission().run.ids[mission().run.cursor]:page==='sprint'?roundQ().id:current().id;
  if(!top&&oldId===$('.qcard')?.dataset.id)document.querySelectorAll('.qcard details, .reading details').forEach((d,i)=>{if(open[i])d.open=true});
  if($('#labRoot'))labUpdate();
  layoutEquations();
@@ -266,7 +268,7 @@ function menu(on){
  else if(was)$('#bar [data-act=menu]')?.focus({preventScroll:true});
 }
 function navigate(target,num=n,mode='lesson',id=''){
- stopMotion();
+ FX.clear();stopMotion();
 
  if(activeExam()){
   target='exam';num=12;mode='lesson';id='';
@@ -301,7 +303,7 @@ function navigate(target,num=n,mode='lesson',id=''){
 }
 function jump(id){
  if(activeExam()&&byId[id]?.n!==12)return;
- if(!activeExam()&&current()?.id!==id)Ear.play('next');
+ if(!activeExam()&&current()?.id!==id){FX.clear();Ear.play('next')}
 
  focusId=id;retry=page==='review';
  if(page==='exam')state.exam.pos=id;
@@ -339,7 +341,8 @@ document.addEventListener('click',ev=>{
   if(act==='end'&&!$('#dialog').open)return
  }else if(['end','submit','resume'].includes(act))return;
  if(!activeExam()&&act.startsWith('sound-')){Ear.action(act,v);return}
- if(!activeExam()&&extraAction(act,v))return;
+ if(!activeExam()&&(cramAction(act,v)||extraAction(act,v)))return;
+ let effect=null;
  switch(act){
  case 'close':$('#dialog').close();return;
  case 'theme':{
@@ -368,7 +371,7 @@ document.addEventListener('click',ev=>{
  case 'anchor':$('#part'+v).scrollIntoView({behavior:'smooth'});return;
  case 'quiz':{
  const quiz=lessons[n].test;
- if(state.quiz[n]!==quiz[i+1])Ear.answer(quiz[i+1]===quiz[3]);
+ if(state.quiz[n]!==quiz[i+1])effect={ok:quiz[i+1]===quiz[3],chain:1,quiz:true};
  state.quiz[n]=quiz[i+1];break}
  case 'all-labs':stopMotion();chooseLab();return;
  case 'lab-list':labId=-1;navigate('labs',state.last);return;
@@ -382,18 +385,20 @@ document.addEventListener('click',ev=>{
  if(page==='exam')e.answers[x.id]=v;
  else {
   const ok=!!accepted(x,v);
-  Ear.answer(ok,1,learn(x,ok));
+  const chain=FX.series(x.id,ok);
+  mission().best=Math.max(mission().best,chain);
+  effect={ok,chain,met:learn(x,ok)};
   Object.assign(edit(x),{a:v,done:true});retry=false;
   if(!ok){Object.assign(edit(x),{wrong:true,master:false});if(e?.autoWrong)delete e.autoWrong[x.id]}
  }
  break;
- case 'retry':retry=true;break;
+ case 'retry':FX.clear();retry=true;break;
  case 'star':edit(x).star=!d.star;Ear.play(rec(x).star?'star':'step');if(page==='review'&&!list().includes(x))retry=true;break;
  case 'reset-q':Object.assign(edit(x),{master:false,done:false,a:null});break;
  case 'done':case 'master':{
   const mastered=act==='master';
   const met=learn(x,mastered);
-  if(met)Ear.play('goal','rewards');
+  if(met)effect={ok:true,chain:0,met:true};
   else if(!d.done||!!d.master!==mastered)Ear.play(mastered?'mark':'step');
   Object.assign(edit(x),{done:true,master:mastered});break;
  }
@@ -420,10 +425,8 @@ document.addEventListener('click',ev=>{
  default:return
  }
  save();render();
- if(act==='pick'&&!activeExam()&&$('.feedback')){
-  const fb=$('.feedback');
-  if(fb.getBoundingClientRect().top>innerHeight-180)fb.scrollIntoView({block:'center',behavior:'smooth'})
- }
+ if(effect)FX.reply(effect.ok,effect.chain,effect.met,effect.quiz);
+ if(act==='pick'&&!activeExam())feedbackScroll();
 });
 document.addEventListener('input',ev=>{
  const el=ev.target;
@@ -486,10 +489,15 @@ setInterval(tick,1000);
 window.addEventListener('pageshow',tick);
 window.addEventListener('focus',tick);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
+const newRoute=!state.rush;
+mission();
 if(activeExam())navigate('exam');
-else if(state.view&&['chapter','report','mock','review','sheet','audit','sprint','progress','labs','route','home'].includes(state.view.page)){
+else if(location.hash==='#rush'){history.replaceState(null,'',location.href.split('#')[0]);advancePlan()}
+else if(newRoute)navigate('home',state.last);
+else if(state.view&&['rush','chapter','report','mock','review','sheet','audit','sprint','progress','labs','route','home'].includes(state.view.page)){
  if(state.view.page==='review')filter=state.view.filter||'all';
  if(state.view.page==='labs'){labId=state.view.labId??-1;if(labId>=0)labInit(labId)}
  if(state.view.page==='route')routeOpen=lessons[state.last].part;
  navigate(state.view.page,state.view.n,state.view.tab)
 }else navigate('home',state.last);
+addEventListener('hashchange',()=>{if(location.hash==='#rush'&&!activeExam()) {history.replaceState(null,'',location.href.split('#')[0]);advancePlan()}});
