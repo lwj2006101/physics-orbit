@@ -112,7 +112,7 @@ function setScore(action,token){
 function exportProgress(){
  if(activeExam())return;
  const link=document.createElement('a');link.download='物理自习室-练习备份.json';
- link.href=URL.createObjectURL(new Blob([JSON.stringify({format:'physics-orbit-v4',state:{qs:state.qs,days:state.days,visited:state.visited,perfect:state.perfect||0,crash:{minutes:mission().minutes,cleared:mission().cleared,misses:mission().misses,best:mission().best}}},null,2)],{type:'application/json;charset=utf-8'}));
+ link.href=URL.createObjectURL(new Blob([JSON.stringify({format:'physics-orbit-v4',state:{qs:state.qs,days:state.days,visited:state.visited,perfect:state.perfect||0,crash:{minutes:mission().minutes,cleared:mission().cleared,misses:mission().misses,assisted:mission().assisted||[],drafts:mission().drafts||{},best:mission().best}}},null,2)],{type:'application/json;charset=utf-8'}));
  link.click();setTimeout(()=>URL.revokeObjectURL(link.href),2000);
 }
 let extraProgress=null,pendingProgress=null,selectionId=0;
@@ -176,11 +176,12 @@ function readProgress(raw){
   if(isRow(incoming.crash)){
    const allowed=new Set(stages.flatMap(g=>g.slice(4).flat()).map(i=>typeof i==='number'?'12-'+i:i));
    const valid=ids=>Array.isArray(ids)?ids.filter(id=>allowed.has(id)):[];
-   details.crash={minutes:budgets.includes(incoming.crash.minutes)?incoming.crash.minutes:90,cleared:valid(incoming.crash.cleared),misses:valid(incoming.crash.misses),best:Number.isSafeInteger(incoming.crash.best)?incoming.crash.best:0};
+   const drafts=Object.fromEntries(Object.entries(isRow(incoming.crash.drafts)?incoming.crash.drafts:{}).filter(([id,v])=>allowed.has(id)&&!objective(byId[id])&&typeof v==='string'&&v.trim()));
+   details.crash={drafts,minutes:budgets.includes(incoming.crash.minutes)?incoming.crash.minutes:90,cleared:valid(incoming.crash.cleared),misses:valid(incoming.crash.misses),assisted:valid(incoming.crash.assisted),best:Number.isSafeInteger(incoming.crash.best)?incoming.crash.best:0};
   }
   extraProgress=details;
  }
- if(!size&&!extraProgress?.crash?.cleared.length&&!extraProgress?.crash?.misses.length&&!extraProgress?.visited.length&&!Object.keys(extraProgress?.days||{}).length)throw Error('没有可合并的练习记录');
+ if(!size&&!Object.keys(extraProgress?.crash?.drafts||{}).length&&!extraProgress?.crash?.cleared.length&&!extraProgress?.crash?.misses.length&&!extraProgress?.visited.length&&!Object.keys(extraProgress?.days||{}).length)throw Error('没有可合并的练习记录');
  for(const [id,r] of Object.entries(qs)){
   const local=safeRecord(byId[id],state.qs[id])||{};
   if(local.note&&r.note&&local.note!==r.note)noteConflicts++;
@@ -215,7 +216,8 @@ function commitProgress(){
    const touched=new Set([...here.cleared,...here.misses]);
    const cleared=[...new Set([...here.cleared,...incoming.cleared.filter(id=>!touched.has(id))])];
    const misses=[...new Set([...here.misses,...incoming.misses.filter(id=>!touched.has(id)&&!cleared.includes(id))])];
-   next.rush={...here,minutes:touched.size||here.run?here.minutes:incoming.minutes,cleared,misses,best:Math.max(here.best,incoming.best)};
+   const assisted=[...new Set([...(here.assisted||[]),...incoming.assisted.filter(id=>!touched.has(id))])].filter(id=>cleared.includes(id));
+   next.rush={...here,drafts:{...incoming.drafts,...here.drafts},assisted,minutes:touched.size||here.run?here.minutes:incoming.minutes,cleared,misses,best:Math.max(here.best,incoming.best)};
   }
   extraProgress=null;
  }
@@ -228,7 +230,7 @@ function commitProgress(){
 }
 function progressModal(){
  pendingProgress=null;
- showDialog('备份与恢复',`<p>记录只保存在当前浏览器。换设备或从旧版搬过来，先下载备份，再在这里选择文件。练习、错题、笔记和本版冲刺进度可以合并；未结束的闪练和模考试卷留在原处。</p>
+ showDialog('备份与恢复',`<p>记录只保存在当前浏览器。换设备或从旧版搬过来，先下载备份，再在这里选择文件。练习、错题、笔记、草稿和本版冲刺进度可以合并；带学步数、未结束的练习和模考试卷留在原处。</p>
  <div class="row" style="margin:10px 0 16px">${button('backup','','下载练习备份','primary full','export')}</div>
  <label>导入 本版或 V2–V3.4 练习备份或错题 JSON<input id="loadProgress" type="file" accept=".json,application/json"></label>
  <p class="muted">查看合并预览后再确认。手机上可通过“文件”打开下载目录。旧版错题导出只含曾标记的题。</p>

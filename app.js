@@ -226,6 +226,7 @@ function render(top=false){
  switch(page){
  case 'home':body=homePage();break;
  case 'intro':body=tutorPage();break;
+ case 'quicklook':body=fastPage();break;
  case 'rush':body=rushPage();break;
  case 'route':body=routePage();break;
  case 'sprint':body=sprintPage();break;
@@ -242,7 +243,7 @@ function render(top=false){
  case 'mock':body=tab==='practice'?`<div class="heading"><h2>期末模拟 · 逐题练习</h2>${button('mock','','返回考场','sub','prev')}</div>`+practice():mock();break;
  }
  $('#main').innerHTML=body+`<footer>大学物理（2-2） · ${canSave?'进度已保存在此浏览器':'当前浏览器未启用本地存储'}</footer>`;
- if($('.qcard'))$('.qcard').dataset.id=page==='intro'?'intro-'+state.tutor.unit:page==='rush'?mission().run.ids[mission().run.cursor]:page==='sprint'?roundQ().id:current().id;
+ if($('.qcard'))$('.qcard').dataset.id=page==='quicklook'?'look-'+state.look.mode+state.look.index:page==='intro'?'intro-'+state.tutor.unit:page==='rush'?mission().run.ids[mission().run.cursor]:page==='sprint'?roundQ().id:current().id;
  if(!top&&oldId===$('.qcard')?.dataset.id)document.querySelectorAll('.qcard details, .reading details').forEach((d,i)=>{if(open[i])d.open=true});
  if($('#labRoot'))labUpdate();
  layoutEquations();
@@ -342,7 +343,7 @@ document.addEventListener('click',ev=>{
   if(act==='end'&&!$('#dialog').open)return
  }else if(['end','submit','resume'].includes(act))return;
  if(!activeExam()&&act.startsWith('sound-')){Ear.action(act,v);return}
- if(!activeExam()&&(tutorAction(act,v)||cramAction(act,v)||extraAction(act,v)))return;
+ if(!activeExam()&&(studyClicks(act,v)||tutorAction(act,v)||cramAction(act,v)||extraAction(act,v)))return;
  let effect=null;
  switch(act){
  case 'close':$('#dialog').close();return;
@@ -493,13 +494,14 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
 const newRoute=!state.rush;
 mission();
 if(activeExam())navigate('exam');
+else if(location.hash==='#quick')fastLink();
 else if(location.hash==='#start')fromScratch();
 else if(location.hash==='#rush'){history.replaceState(null,'',location.href.split('#')[0]);advancePlan()}
 else if(newRoute)navigate('home',state.last);
-else if(state.view&&['intro','rush','chapter','report','mock','review','sheet','audit','sprint','progress','labs','route','home'].includes(state.view.page)){
+else if(state.view&&['quicklook','intro','rush','chapter','report','mock','review','sheet','audit','sprint','progress','labs','route','home'].includes(state.view.page)){
  if(state.view.page==='review')filter=state.view.filter||'all';
  if(state.view.page==='labs'){labId=state.view.labId??-1;if(labId>=0)labInit(labId)}
  if(state.view.page==='route')routeOpen=lessons[state.last].part;
  navigate(state.view.page,state.view.n,state.view.tab)
 }else navigate('home',state.last);
-addEventListener('hashchange',()=>{if(location.hash==='#start')fromScratch();else if(location.hash==='#rush'&&!activeExam()) {history.replaceState(null,'',location.href.split('#')[0]);advancePlan()}});
+addEventListener('hashchange',()=>{if(location.hash==='#quick')fastLink();else if(location.hash==='#start')fromScratch();else if(location.hash==='#rush'&&!activeExam()) {history.replaceState(null,'',location.href.split('#')[0]);advancePlan()}});

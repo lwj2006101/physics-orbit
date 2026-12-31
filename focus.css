@@ -1,0 +1,191 @@
+/* Guided practice + last-look cards. Content stays in normal reading order. */
+@media screen{
+ :root{--subtle:#626c8d;--soft-line:color-mix(in srgb,var(--primary) 16%,var(--edge))}
+ :root[data-theme=dark]{--subtle:#acb5d2}
+ .home-nudge{display:flex;padding:14px 20px;gap:10px;width:100%;color:var(--primary);background:linear-gradient(105deg,var(--panel),var(--hover));min-height:56px}
+ .home-nudge span{margin-left:auto;color:var(--subtle);font-weight:500;font-size:13px}
+ .home-nudge:hover{border-color:var(--primary)}
+ .home-nudge b{color:var(--primary)}
+ .lvl-time .meter{height:3px;margin-top:3px;width:62px}
+ .current-lvl .lvl-time .meter{background:color-mix(in srgb,var(--primary) 16%,var(--panel))}
+ .step-strip button{font-size:inherit;gap:6px;color:inherit;font-weight:inherit;min-height:32px}
+ .step-strip .here button{font-weight:700}
+ .step-strip>div.past button:hover{color:var(--green)}
+ .tutor-extra{margin-top:12px}
+ .tutor-extra summary{padding:12px;font-size:14px;color:var(--primary)}
+ .tutor-extra[open]{padding-bottom:12px}
+ .tutor-extra[open]>*:not(summary){margin-inline:10px}
+ .mini-model{border-radius:16px;background:linear-gradient(145deg,var(--hover),var(--tint));padding:14px 16px;border:1px solid var(--soft-line);line-height:1.5;color:var(--text)}
+ .mini-model>strong{display:flex;font-size:15px;align-items:center;gap:9px;color:var(--primary)}
+ .mini-model .model-chart{width:min(100%,355px);display:block;margin:8px auto}
+ .math-result,.model-tabs,.look-tabs,.lesson-switch{display:flex;align-items:center;justify-content:center}
+ .math-result{gap:10px;flex-wrap:wrap;line-height:1.4;font-size:14px}
+ .math-result strong{color:var(--primary);font-size:18px;white-space:nowrap;font-variant-numeric:tabular-nums}
+ .model-tabs{gap:6px;margin:12px auto 0;max-width:430px}
+ .model-tabs button{flex:1;background:var(--panel);border:1px solid var(--edge);color:var(--ink);min-height:40px;font-weight:610;padding:5px 3px}
+ .model-tabs button[aria-pressed=true],.model-tabs button[aria-pressed=true]:hover,.tutor-toggle button.selected:hover:not(:disabled){background:var(--action);color:white;box-shadow:0 3px 8px #534dea2b;border-color:transparent}
+ .guide-leaf .mini-model{background:var(--panel);border:none;margin-top:14px;padding:10px}
+ .guide-leaf .mini-model>strong{font-size:13px;font-weight:600}
+ .guide-leaf .mini-model .model-tabs button{font-size:12px;min-height:36px}
+ .guide-leaf .math-result{font-size:12px;gap:6px}
+ .guide-leaf .math-result strong{font-size:15px}
+ .cram-wrap{max-width:1060px}
+ .cram-wrap .sprint-card{padding:clamp(18px,2vw,30px);line-height:1.75}
+ .cram-wrap .cram-nav{margin-bottom:12px}
+ .cram-nav .text{color:var(--subtle)}
+ .cram-wrap .stage-numbers{display:flex;align-items:center;gap:12px;font-variant-numeric:tabular-nums}
+ .stage-numbers small{font-size:14px;font-weight:550;color:var(--subtle);white-space:nowrap}
+ .stage-track .combo{white-space:nowrap}
+ .study-layout{display:grid;grid-template-columns:minmax(0,40fr) minmax(0,60fr);align-items:start;gap:clamp(16px,2vw,30px)}
+ .lesson-side,.study-paper{min-width:0}
+ .lesson-side{border-radius:17px;scroll-margin-top:calc(var(--top) + 12px);padding:14px;background:linear-gradient(145deg,var(--hover),var(--tint));border:1px solid var(--soft-line);position:sticky;top:calc(var(--top) + 12px)}
+ .lesson-switch,.look-tabs{background:var(--panel);border-radius:13px;padding:4px;gap:4px;box-shadow:var(--lift)}
+ .lesson-switch button,.look-tabs button{flex:1;gap:6px;color:var(--subtle);font-size:14px;min-height:38px;font-weight:620;padding:6px 1px;white-space:nowrap}
+ .lesson-switch button[aria-pressed=true],.look-tabs button[aria-pressed=true]{background:var(--action);color:white;box-shadow:0 2px 6px #534dea24}
+ .guide-progress,.guide-progress button{display:flex;align-items:center}
+ .guide-progress{margin:15px 0 9px;justify-content:space-between;gap:4px;flex-wrap:wrap}
+ .guide-progress button{gap:4px;font-size:12.5px;color:var(--subtle);min-height:34px}
+ .guide-progress button span{font-weight:660;border-radius:50%;width:20px;height:20px;display:grid;place-items:center;background:var(--panel);font-size:12px}
+ .guide-progress button.present{color:var(--primary);font-weight:700}
+ .guide-progress button.present span{background:var(--action);color:white}
+ .guide-progress button.past span{color:var(--green)}
+ .guide-leaf,.walk-steps,.remember{overflow-wrap:anywhere;font-size:15px;line-height:1.8}
+ .guide-leaf h3{font-size:19px;margin:6px 0 9px}
+ .guide-say{font-size:16px}
+ .guide-say b,.walk-steps b,.remember b{color:var(--primary)}
+ .guide-leaf .polarity svg{width:min(100%,310px);display:block;margin:12px auto 0}
+ .guide-leaf>small,.aided-tip{display:block;margin-top:9px}
+ .guide-buttons{display:flex;align-items:center;justify-content:space-between;gap:5px;margin-top:17px}
+ .guide-forward.sub{color:var(--primary);background:var(--panel);border-color:var(--soft-line);border-radius:12px;min-height:42px}
+ .guide-forward.sub:hover{border-color:var(--primary)}
+ .word-list{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:14px 0 0}
+ .word-list small{font-size:12px;color:var(--subtle)}
+ .word-list button{font-weight:580;font-size:13px;color:var(--primary);background:var(--panel);border-radius:8px;padding:6px 9px}
+ .word-list button[aria-expanded=true]{color:white;background:var(--action)}
+ .word-body{font-size:14px;line-height:1.72;background:var(--panel);border-radius:12px;margin-top:9px;padding:10px 12px}
+ .solo-note{display:flex;align-items:flex-start;font-size:14px;gap:8px;margin:12px 3px 0}
+ .solo-note .ic{margin-top:4px}
+ .cram-wrap .source-row{margin:0}
+ .cram-wrap .source-row small{color:var(--subtle)}
+ .cram-wrap .study-paper .stem{margin:12px 0 18px}
+ .cram-wrap .quick-feedback .text{display:flex;font-size:14px;margin:8px 0 0;padding-bottom:2px;color:var(--green)}
+ .cram-wrap .quick-feedback.miss .text{color:var(--gold)}
+ .walk-steps,.remember{display:grid;gap:12px;margin-top:12px}
+ .walk-steps>div,.remember>div{display:flex;gap:9px;align-items:baseline}
+ .walk-steps span,.remember span{min-width:0}
+ .walk-steps i,.remember i{display:grid;place-items:center;min-width:23px;height:23px;background:var(--panel);border-radius:9px;font-style:normal;color:var(--primary);font-weight:690;font-size:13px}
+ .walkthrough .walk-steps i{background:var(--tint)}
+ .lesson-side.after-coach{position:static}
+ .walk-steps .katex,.guide-say .katex,.remember .katex{font-size:1.06em}
+ .walk-steps .katex,.guide-say .katex,.remember .katex,.word-body .katex{display:inline-block;max-width:100%;overflow-x:auto;overflow-y:hidden;padding:3px 0;vertical-align:middle;scrollbar-width:thin}
+ .cram-wrap .hotkeys{font-size:12px;margin:17px 0 0}
+ .try-alone{display:flex;align-items:center;justify-content:space-between;text-align:left;flex-wrap:wrap;gap:11px;border-radius:15px;padding:14px 18px;border:1px solid var(--soft-line);background:linear-gradient(110deg,var(--hover),var(--tint))}
+ .stage-result .try-alone{margin:19px auto 0}
+ .try-alone b{font-size:15px;display:flex;align-items:center;gap:7px;color:var(--primary)}
+ .try-alone small{display:block;color:var(--subtle)}
+ .try-alone button{color:var(--primary);min-height:40px}
+ .last-look{max-width:670px;margin:auto}
+ .fast-card{padding:24px;line-height:1.8}
+ .look-tabs{background:var(--bg);box-shadow:none}
+ .look-title{display:flex;justify-content:space-between;gap:12px;align-items:center;margin:18px 0 9px;font-size:14px}
+ .look-title>span{display:flex;gap:6px;color:var(--primary);align-items:center;font-weight:630}
+ .look-title>b{font-size:14px;color:var(--subtle)}
+ .look-reader h1{font-size:25px;margin:20px 0 9px}
+ .look-reader p{font-size:17px;margin:0 0 14px}
+ .look-reader .tutor-art{max-width:320px}
+ .look-reader .remember{margin-top:14px;background:var(--tint);border-radius:14px;padding:14px}
+ .look-reader .remember i{align-self:flex-start;margin-top:2px}
+ .look-reader .remember .ic{color:var(--primary)}
+ .look-reader details{margin-top:16px}
+ .look-index .pick-card{display:flex;width:100%;justify-content:flex-start;min-height:48px;padding:10px;text-align:left}
+ .look-index .pick-card .ic{margin-left:auto}
+ .look-index .pick-card:hover{background:var(--hover)}
+ .fast-card>.tutor-foot .text{padding:4px}
+ .fast-card .meter{height:5px}
+}
+@media screen and (max-width:1150px){
+ .study-layout{grid-template-columns:minmax(0,44fr) minmax(0,56fr)}
+ .guide-progress button{font-size:12px}
+ .lesson-side{padding:12px}
+ .guide-say,.walk-steps{font-size:15px}
+}
+@media screen and (max-width:900px){
+ .cram-wrap{max-width:705px}
+ .study-layout{display:flex;flex-direction:column;gap:13px}
+ .study-layout>*{width:100%}
+ .lesson-side{position:static}
+ .lesson-side.after-coach{display:none}
+ .guide-progress{max-width:445px;margin:8px 0 3px}
+ .guide-progress button{font-size:13px}
+ .guide-leaf h3{display:none}
+ .guide-buttons,.word-list{margin-top:10px}
+ .guide-leaf .mini-model{margin-top:9px}
+ .guide-leaf .mini-model .model-tabs button{font-size:13px}
+ .guide-forward.sub{min-height:38px;padding:8px 14px}
+ .lesson-switch button{min-height:33px}
+ .cram-wrap .study-paper .stem{margin:6px 0 11px}
+ .cram-wrap .hotkeys{display:none}
+}
+@media screen and (max-width:740px){
+ .fast-card .tutor-foot{bottom:calc(62px + env(safe-area-inset-bottom))}
+ .mini-model{padding:11px}
+ .mini-model>strong{font-size:14px}
+ .model-tabs button{font-size:13px}
+ .math-result{font-size:13px}
+ .math-result strong{font-size:16px}
+ .fast-card{padding:16px}
+ .look-title{margin:11px 0 6px}
+ .look-reader h1{font-size:21px;margin-top:15px}
+ .look-reader p{font-size:15.5px}
+ .look-reader .remember{font-size:14px;padding:11px}
+ .look-tabs button,.lesson-switch button{font-size:13px}
+ .fast-card .tutor-foot .primary{padding-inline:12px}
+ .fast-card>.tutor-foot .text{font-size:13px}
+ .tutor-card .step-strip{margin-bottom:11px}
+ .cram-wrap .sprint-card{padding:14px}
+ .stage-numbers small{font-size:12px}
+ .cram-wrap .stage-numbers{gap:6px}
+ .cram-wrap .stage-track{font-size:15px}
+ .cram-wrap .cram-nav{margin-bottom:8px}
+ .guide-leaf{font-size:14px}
+ .guide-say{font-size:15px;line-height:1.68}
+ .guide-buttons .text{font-size:13px}
+ .word-list{gap:5px}
+ .word-list button{font-size:12px;padding:6px 8px}
+ .home-nudge{gap:5px;padding:10px 12px}
+ .home-nudge b{font-size:13px}
+ .home-nudge span{font-size:12px}
+ .try-alone{padding:12px 14px}
+ .try-alone b{font-size:14px}
+ .try-alone button{width:100%}
+}
+@media screen and (max-width:374px){
+ .cram-wrap .stage-track{font-size:13px}
+ .stage-numbers .combo{padding:3px;gap:2px}
+ .stage-numbers small{font-size:11px}
+ .home-nudge>.ic:first-child{display:none}
+ .home-nudge{flex-wrap:wrap;gap:4px}
+ .guide-progress button{font-size:11px;gap:2px}
+ .guide-progress button span{width:17px;height:17px;font-size:10px}
+ .guide-leaf .mini-model .model-tabs button{font-size:12px}
+ .look-tabs button{font-size:12px}
+ .fast-card .tutor-foot .primary{font-size:13px;padding-inline:8px}
+ .fast-card>.tutor-foot .text{font-size:12px;gap:1px;padding:0}
+ .look-title{margin:9px 0 5px}
+ .math-result{gap:5px}
+ .step-strip button{gap:4px}
+ .word-list button{padding-inline:6px}
+}
+@media screen and (max-height:730px){
+ .lesson-side{position:static}
+}
+
+.practice-again{margin-top:14px;color:var(--primary)}
+@media screen and (max-width:560px){
+ .launch-banner h1{width:61%;max-width:61%;text-wrap:pretty}
+ .fast-card .tutor-foot{gap:4px}
+ .tutor-container .tutor-foot .primary,.guide-buttons .guide-forward,.fast-card .tutor-foot .primary{min-height:44px}
+}
+@media screen and (max-width:374px){
+ .launch-banner h1{max-width:58%}
+}

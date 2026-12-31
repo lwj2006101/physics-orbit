@@ -108,7 +108,7 @@ function trainingKeys(e){
  const btns=[...document.querySelectorAll('.qcard .options button:not(:disabled)')];
  if(/^[1-6]$/.test(e.key)&&btns[+e.key-1]){e.preventDefault();btns[+e.key-1].click()}
  if(e.key==='Enter'&&!e.target.closest('summary,button')){
- const b=$('[data-act="cram-next"]')||$('.sprint-wrap:not(.cram-wrap) .movenext .primary')||($('.feedback')&&$('.qcard .footerbtn .primary'));
+ const b=$('.tutor-foot .primary')||$('[data-act="cram-next"]')||$('.sprint-wrap:not(.cram-wrap) .movenext .primary')||($('.feedback')&&$('.qcard .footerbtn .primary'));
  if(b){e.preventDefault();b.click()}
 }
  if(page==='chapter'&&tab==='practice'&&['ArrowLeft','ArrowRight'].includes(e.key)&&!e.target.closest('.katex,.katex-display')){

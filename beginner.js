@@ -4,13 +4,13 @@
 const walkthroughs=[
  {
   concept:'电场是什么？',
-  plain:'电荷分正（＋）和负（−）两种。带电的大球会影响周围的小球，这种看不见的作用靠**电场**传递。看小正电荷被推向哪边，就知道电场指向哪边。',
+  plain:'电荷分正（＋）和负（−）。带电的大球会在周围产生**电场**。看小正电荷受力的方向，就知道电场指向哪边。',
   switches:['放一颗正电荷','换成负电荷'],
   see:['两个正号相互排斥，小球被推向右。点一下「换成负电荷」，看看哪支箭头变了。','换成负电荷，异号相吸，小球被拉向左。**电场仍然向右**，变的是小球的受力。'],
   worked:'怎样知道电场有多强？',
-  example:'在同一位置，看**每一份正电荷受多少力**。下面用简单的数字演示：这里每份电量取 1 库仑，力的单位叫牛。',
+  example:'在同一个位置，看**每份正电荷受多少力**。这里每份是 1 库仑，力的单位叫牛。',
   rows:[['放 1 份','受力 3 牛','3 ÷ 1 = 3'],['放 2 份','受力 6 牛','6 ÷ 2 = 3']],
-  takeaway:'受力和电荷量一起翻倍，除出来还是 3。这就是为什么换了小球，场强不变。',
+  takeaway:'放 1 份受 3 牛，放 2 份受 6 牛。**3 ÷ 1 和 6 ÷ 2 都是 3**，换了小球，场强没变。',
   notation:raw`$F$ 是力（牛），$q_0$ 是用来测量的电荷量（库仑）。$E$ 是场强（牛/库仑）。这里用正电荷测量，假设它不改变原来的电场。`,
   equation:raw`E=\frac{F}{q_0}=\frac{6}{2}=3\ \mathrm{N/C}`,
   ask:'3 份正电荷，一共受到 9 牛的力。每份受多少力？',
@@ -157,19 +157,21 @@ function tutorPage(){
  <div class="tutor-figure">${teachingArt(t.unit,t.alt)}<div class="tutor-toggle">${u.switches.map((s,i)=>button('show-me',i,s,i===+t.alt?'selected':'','',`aria-pressed="${i===+t.alt}"`)).join('')}</div></div>
  <div class="tutor-lesson" aria-live="polite">${ic('bulb')}<span>${rich(u.see[+t.alt])}</span></div>`;
  if(t.step===1)content=`<h1>${u.worked}</h1><p class="tutor-copy">${rich(u.example)}</p>
- <div class="example-chart">${u.rows.map(row=>`<div>${row.map((s,i)=>`<span>${i===1?ic('right',15):''}${s}</span>`).join('')}</div>`).join('')}</div>
+ ${miniModel(t.unit,t.dial,'intro')}
  <div class="tutor-lesson">${ic('bulb')}<span>${rich(u.takeaway)}</span></div>
- ${u.equation?`<div class="equation">${formula(u.equation,true)}</div>`:''}<p class="tutor-dict">${rich(u.notation)}</p>`;
+ <details class="tutor-extra"><summary>${u.equation?'对照公式和符号':'再看一遍例子'}</summary>
+ <div class="example-chart">${u.rows.map(row=>`<div>${row.map((s,i)=>`<span>${i===1?ic('right',15):''}${s}</span>`).join('')}</div>`).join('')}</div>
+ ${u.equation?`<div class="equation">${formula(u.equation,true)}</div>`:''}<p class="tutor-dict">${rich(u.notation)}</p></details>`;
  if(t.step===2)content=`<h1>一起试一次</h1><p class="tutor-copy">${u.ask}</p>
  <div class="options">${u.choices.map((s,i)=>button('tiny-pick',i,`<span class="letter">${i+1}</span><span>${s}</span>${i===a&&correct?ic('check'):''}`,'option '+(i===a?correct?'correct my-pick':'incorrect my-pick':a===-1&&i===u.answer?'correct':''))).join('')}</div>
  ${a==null?'<small>可以直接看示范，选错也不会进错题本。</small>':`<div role="status" class="quick-feedback ${correct?'win':a===-1?'example':'miss'}"><h3>${ic(correct?'check':'bulb')}${correct?'对，就是这样！':'我们一起看一遍'}</h3>${rich(u.show)}</div><p class="tutor-dict">${rich(u.bridge)}</p>`}`;
  return `<section class="tutor-container">
  <div class="row spread tutor-nav">${button('home','','回首页','text','prev')}<span>第 ${t.unit+1} 关 · 不计分</span></div>
  <article class="card qcard tutor-card">
- <div class="step-strip">${['看图','看例子','试一次'].map((v,i)=>`<div class="${t.step===i?'here':t.step>i?'past':''}"><i>${t.step>i?ic('check',14):i+1}</i>${v}</div>`).join('')}</div>
+ <div class="step-strip" aria-label="选择学习步骤">${['看图','看例子','试一次'].map((v,i)=>`<div class="${t.step===i?'here':t.step>i?'past':''}">${button('tutor-step',i,`<i>${t.step>i?ic('check',14):i+1}</i>${v}`,'','',t.step===i?'aria-current="step"':'')}</div>`).join('')}</div>
  <section class="mini-frame">${content}</section>
  <div class="tutor-foot">${!t.step?button('finish-tutor','','跳过讲解','text'):button('prev-tutor','','上一步','text','prev')}
- ${t.step<2?goButton('next-tutor','',t.step===0?'看个例子':'我来试试'):a==null?button('show-answer','','先看示范','primary','book'):goButton('finish-tutor','',t.first||t.unit===0&&mission().run?.ids[mission().run.cursor]==='1-0'?'带我做第一题':'回到题目')}</div>
+ ${t.step<2?goButton('next-tutor','',t.step===0?'看个例子':'我来试试'):a==null?button('show-answer','','先看示范','primary','book'):goButton('finish-tutor','',t.first||t.unit===0&&mission().run?.ids[mission().run.cursor]==='1-0'?'带我做第一题':'去做原题')}</div>
  </article></section>`
 }
 function tutorAction(act,v){
@@ -192,6 +194,7 @@ function tutorAction(act,v){
   $('.tutor-toggle .selected').focus({preventScroll:true});
   return true
  }
+ case 'tutor-step':t.step=+v;Ear.play('step');break;
  case 'next-tutor':t.step=Math.min(2,t.step+1);Ear.play('next');break;
  case 'prev-tutor':t.step=Math.max(0,t.step-1);Ear.play('next');break;
  case 'show-answer':t.answer=-1;Ear.play('step');break;
@@ -204,8 +207,9 @@ function tutorAction(act,v){
   if(!s.introduced.includes(t.unit))s.introduced.push(t.unit);
   state.tutor=null;
   if(t.first){
+   s.solo=false;
    const g=levels()[0];
-   if(s.run&&!s.run.finished&&(s.run.index!==0||s.run.cursor||s.run.picked))s.paused=s.run;
+   if(s.run&&!s.run.finished&&(s.run.index!==0||s.run.cursor||s.run.picked)&&!s.paused){s.paused=s.run;s.run=null}
    beginLevel(0,g.ids)
   }else if(s.run){navigate('rush',state.last);FX.enter()}
   else beginLevel(t.unit);
@@ -213,7 +217,8 @@ function tutorAction(act,v){
  }
  default:return false;
  }
- save();render(['next-tutor','prev-tutor'].includes(act));
+ save();render(['tutor-step','next-tutor','prev-tutor'].includes(act));
+ if(act!=='show-answer'&&FX.motion())$('.mini-frame')?.animate([{opacity:.45,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:200});
  if(act==='show-answer')feedbackScroll();
  return true
 }
@@ -274,7 +279,7 @@ const inPlainWords={
 };
 function teachThis(x,problem){
  if(activeExam())return;
- const [name,tip]=crashTip(x.id),objectiveQuestion=objective(x);
+ const [name]=crashTip(x.id),objectiveQuestion=objective(x);
  const choice=problem.type==='t'?problem.a:problem.opts['ABCDEF'.indexOf(problem.a)];
  const plain=inPlainWords[x.id];
  const start=objectiveQuestion?x.tip:launchPads[x.idx-20][3];
@@ -282,7 +287,7 @@ function teachThis(x,problem){
  <small>${qTitle(x)} · 只看示范，不算答错</small>
  <h3>① 这题在问什么？</h3><p>${rich(plain||x.q)}</p>
  ${plain?`<details class="show-original"><summary>对照原题</summary><p>${rich(x.q)}</p></details>`:''}${x.fig?`<img class="worked-fig" src="${figSrc(x.fig)}" alt="本题示意图">`:''}
- <h3>② ${name}</h3><p>${rich(tip)}</p>
+ <h3>② ${name}</h3><div class="walk-steps">${stepsFor(x.id).map((s,j)=>`<div><i>${j+1}</i><span>${rich(s)}</span></div>`).join('')}</div>
  ${x.id==='1-8'?teachingArt(0,true):''}
  ${!objectiveQuestion?`<p><b>先做这一步：</b>${rich(problem.prompt)}</p>`:''}
  <div class="demo-result"><strong>${objectiveQuestion?'这题选':'第一步选'} ${esc(problem.a)}${problem.type==='t'?'':' · '+rich(choice)}</strong><div>${rich(start)}</div></div>
@@ -292,5 +297,5 @@ function teachThis(x,problem){
  ${x.solFig?`<img class="worked-fig" src="${figSrc(x.solFig)}" alt="解答配图">`:''}
  ${x.err?`<p class="err">${rich(x.err)}</p>`:''}
  </div><div class="demo-end">${goButton('close','','合上示范，我来做一遍','primary full')}</div>`,'demo-dialog');
- layoutEquations()
+ $('#dialog').scrollTop=0;layoutEquations()
 }
